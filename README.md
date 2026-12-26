@@ -5,7 +5,7 @@
 
 ## GitHub Pages
 
-公网地址：https://dengbowang.github.io/circuit-notebook-zensical/
+公网地址：https://dengbowang.github.io/zensical/
 
 推送到 main 后，由 GitHub Actions 严格构建并重新发布。没有设置自动写文章任务。
 

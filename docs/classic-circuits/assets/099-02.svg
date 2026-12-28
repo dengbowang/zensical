@@ -1,0 +1,2 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 110" width="720" height="792" font-family="system-ui,Noto Sans CJK SC,sans-serif"><rect x="10" y="12" width="50" height="60" rx="3" stroke="currentColor" fill="none"/><path d="M60 43H85" stroke="#0891b2" stroke-width="2"/><circle cx="85" cy="43" r="3" stroke="#0891b2" fill="none"/><text x="55" y="37" text-anchor="end" font-size="10" fill="currentColor">CT</text><text x="85" y="58" text-anchor="middle" font-size="10" fill="currentColor">NC</text></svg>

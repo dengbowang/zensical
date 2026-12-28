@@ -1,0 +1,2 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90" width="720" height="540" font-family="system-ui,Noto Sans CJK SC,sans-serif"><path d="M10 30H45M75 30H110V65H10" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M45 30L70 10" stroke="#dc2626" stroke-width="3"/><circle cx="45" cy="30" r="3" fill="#dc2626"/><circle cx="75" cy="30" r="3" fill="currentColor"/><g fill="currentColor" font-size="10"><text x="10" y="18">20V</text><text x="60" y="50" text-anchor="middle" fill="#dc2626">OFF</text></g></svg>

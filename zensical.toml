@@ -1,34 +1,132 @@
 [project]
-site_url = "https://dengbowang.github.io/circuit-notebook-zensical/"
-site_name = "电路手记"
-site_description = "立方体Cube的电子硬件笔记：经典电路、PCB 实战与 EDA 工具"
-site_author = "立方体Cube"
+site_name = "Cube 电路局 · 每天看懂一个经典电路"
 docs_dir = "docs"
-site_dir = "dist"
-nav = [{ "首页" = "index.md" }, { "文章" = ["blog/index.md"] }, { "关于" = "about.md" }]
-extra_css = ["stylesheets/cube.css"]
+nav = [
+  { "首页" = "index.md" },
+  { "第一季目录" = "classic-circuits/index.md" },
+  { "001–014 基础电路与输入保护" = [
+    "classic-circuits/001.md",
+    "classic-circuits/002.md",
+    "classic-circuits/003.md",
+    "classic-circuits/004.md",
+    "classic-circuits/005.md",
+    "classic-circuits/006.md",
+    "classic-circuits/007.md",
+    "classic-circuits/008.md",
+    "classic-circuits/009.md",
+    "classic-circuits/010.md",
+    "classic-circuits/011.md",
+    "classic-circuits/012.md",
+    "classic-circuits/013.md",
+    "classic-circuits/014.md",
+  ] },
+  { "015–028 三极管与 MOSFET" = [
+    "classic-circuits/015.md",
+    "classic-circuits/016.md",
+    "classic-circuits/017.md",
+    "classic-circuits/018.md",
+    "classic-circuits/019.md",
+    "classic-circuits/020.md",
+    "classic-circuits/021.md",
+    "classic-circuits/022.md",
+    "classic-circuits/023.md",
+    "classic-circuits/024.md",
+    "classic-circuits/025.md",
+    "classic-circuits/026.md",
+    "classic-circuits/027.md",
+    "classic-circuits/028.md",
+  ] },
+  { "029–036 DC-DC 转换拓扑" = [
+    "classic-circuits/029.md",
+    "classic-circuits/030.md",
+    "classic-circuits/031.md",
+    "classic-circuits/032.md",
+    "classic-circuits/033.md",
+    "classic-circuits/034.md",
+    "classic-circuits/035.md",
+    "classic-circuits/036.md",
+  ] },
+  { "037–049 Buck 设计与保护" = [
+    "classic-circuits/037.md",
+    "classic-circuits/038.md",
+    "classic-circuits/039.md",
+    "classic-circuits/040.md",
+    "classic-circuits/041.md",
+    "classic-circuits/042.md",
+    "classic-circuits/043.md",
+    "classic-circuits/044.md",
+    "classic-circuits/045.md",
+    "classic-circuits/046.md",
+    "classic-circuits/047.md",
+    "classic-circuits/048.md",
+    "classic-circuits/049.md",
+  ] },
+  { "050–056 电源管理与充电" = [
+    "classic-circuits/050.md",
+    "classic-circuits/051.md",
+    "classic-circuits/052.md",
+    "classic-circuits/053.md",
+    "classic-circuits/054.md",
+    "classic-circuits/055.md",
+    "classic-circuits/056.md",
+  ] },
+  { "057–066 锂电池检测、均衡与保护" = [
+    "classic-circuits/057.md",
+    "classic-circuits/058.md",
+    "classic-circuits/059.md",
+    "classic-circuits/060.md",
+    "classic-circuits/061.md",
+    "classic-circuits/062.md",
+    "classic-circuits/063.md",
+    "classic-circuits/064.md",
+    "classic-circuits/065.md",
+    "classic-circuits/066.md",
+  ] },
+  { "067–072 热插拔、切换与掉电保持" = [
+    "classic-circuits/067.md",
+    "classic-circuits/068.md",
+    "classic-circuits/069.md",
+    "classic-circuits/070.md",
+    "classic-circuits/071.md",
+    "classic-circuits/072.md",
+  ] },
+  { "073–091 电源保护、时序与监控" = [
+    "classic-circuits/073.md",
+    "classic-circuits/074.md",
+    "classic-circuits/075.md",
+    "classic-circuits/076.md",
+    "classic-circuits/077.md",
+    "classic-circuits/078.md",
+    "classic-circuits/079.md",
+    "classic-circuits/080.md",
+    "classic-circuits/081.md",
+    "classic-circuits/082.md",
+    "classic-circuits/083.md",
+    "classic-circuits/084.md",
+    "classic-circuits/085.md",
+    "classic-circuits/086.md",
+    "classic-circuits/087.md",
+    "classic-circuits/088.md",
+    "classic-circuits/089.md",
+    "classic-circuits/090.md",
+    "classic-circuits/091.md",
+  ] },
+  { "092–100 保护进阶与系统实战" = [
+    "classic-circuits/092.md",
+    "classic-circuits/093.md",
+    "classic-circuits/094.md",
+    "classic-circuits/095.md",
+    "classic-circuits/096.md",
+    "classic-circuits/097.md",
+    "classic-circuits/098.md",
+    "classic-circuits/099.md",
+    "classic-circuits/100.md",
+  ] },
+]
 
 [project.theme]
 language = "zh"
-features = ["navigation.top", "search.highlight"]
 
-[[project.theme.palette]]
-scheme = "default"
-primary = "indigo"
-accent = "cyan"
-toggle.icon = "material/weather-night"
-toggle.name = "切换深色模式"
-
-[[project.theme.palette]]
-scheme = "slate"
-primary = "indigo"
-accent = "cyan"
-toggle.icon = "material/weather-sunny"
-toggle.name = "切换浅色模式"
-
-[project.plugins.search]
-
-[project.plugins.blog]
-post_url_format = "{slug}"
-
-
+[project.markdown_extensions]
+tables = {}
+pymdownx.superfences = {}

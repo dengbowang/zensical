@@ -1,9 +1,3 @@
-# 电路手记
+# Cube 电路局
 
-**立方体Cube · 电子硬件笔记**
-
-从一张原理图开始，讲清电路怎么接、参数怎么算，以及上板时最容易踩的坑。
-
-![深蓝 PCB 走线装饰图](assets/board.svg)
-
-[查看全部文章](blog/index.md)
+[每天看懂一个经典电路 · 第一季](classic-circuits/index.md)

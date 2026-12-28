@@ -1,0 +1,2 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 110" width="720" height="495" font-family="system-ui,Noto Sans CJK SC,sans-serif"><path d="M15 10V85H150" stroke="currentColor" fill="none"/><path d="M15 55H30V15H40V80H75V15H85V80H120V15H130V80H150" stroke="#d97706" stroke-width="2.5" fill="none"/><text x="80" y="102" text-anchor="middle" fill="currentColor" font-size="9">周期性尝试恢复</text></svg>

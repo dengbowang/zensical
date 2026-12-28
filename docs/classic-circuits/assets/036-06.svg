@@ -1,0 +1,2 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" width="720" height="600" color="#12233a" font-family="system-ui, Noto Sans CJK SC, sans-serif"><g stroke="currentColor" stroke-width="1.5" fill="none"><path d="M5 25H12M12 25L26 15M27 25H47M47 16V34M53 16V34M53 25H78Q83 12 88 25Q93 12 98 25H115M35 25V42Q22 47 35 52Q22 57 35 62Q22 67 35 72V85M70 25V43M63 43H77M63 58L70 43L77 58ZM70 58V85M5 85H115"/></g><g fill="currentColor" font-size="8"><text x="5" y="10">VIN</text><text x="115" y="10" text-anchor="end">+VO</text></g></svg>

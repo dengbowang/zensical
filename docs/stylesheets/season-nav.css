@@ -39,20 +39,10 @@
     flex: 1 1 0;
   }
   .md-tabs .md-tabs__link {
-    font-size: 0;
-    padding-inline: .12rem;
+    font-size: clamp(.53rem, 3vw, .66rem);
+    padding-inline: .14rem;
+    overflow-wrap: anywhere;
   }
-  .md-tabs .md-tabs__link::before {
-    font-size: .66rem;
-    white-space: nowrap;
-  }
-  .md-tabs__item:nth-child(1) .md-tabs__link::before { content: "主页"; }
-  .md-tabs__item:nth-child(2) .md-tabs__link::before { content: "第一季"; }
-  .md-tabs__item:nth-child(3) .md-tabs__link::before { content: "第二季"; }
-  .md-tabs__item:nth-child(4) .md-tabs__link::before { content: "第三季"; }
-  .md-tabs__item:nth-child(5) .md-tabs__link::before { content: "第四季"; }
-  .md-tabs__item:nth-child(6) .md-tabs__link::before { content: "第五季"; }
-  .md-tabs__item:nth-child(7) .md-tabs__link::before { content: "关于"; }
 }
 /* Only first-season episode pages show a primary sidebar. */
 body:not(:has(.episode-directory)) .md-sidebar--primary,

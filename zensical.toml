@@ -6,7 +6,7 @@ site_name = "Cube 电路局 · 每天看懂一个经典电路"
 docs_dir = "docs"
 nav = [
   { "主页" = "index.md" },
-  { "第一季｜每天看懂一个经典电路" = [
+  { "经典电路" = [
     "classic-circuits/index.md",
   { "001–014 基础电路与输入保护" = [
     "classic-circuits/001.md",
@@ -127,10 +127,10 @@ nav = [
     "classic-circuits/100.md",
   ] },
   ] },
-  { "第二季｜每天认识一个电子元器件" = "season-02/index.md" },
-  { "第三季｜每天认识一款 IC 芯片" = "season-03/index.md" },
-  { "第四季｜每天学习一个 PCB 设计技巧" = "season-04/index.md" },
-  { "第五季｜硬件工程师项目实战" = "season-05/index.md" },
+  { "电子元器件" = "season-02/index.md" },
+  { "IC 芯片" = "season-03/index.md" },
+  { "PCB 设计技巧" = "season-04/index.md" },
+  { "项目实战" = "season-05/index.md" },
   { "关于" = "about.md" },
 ]
 

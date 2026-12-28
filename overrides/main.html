@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+  {{ super() }}
+  {% set parts = page.url | split("/") %}
+  {% if parts | length >= 3 and parts[0] == "classic-circuits" and parts[1] | length == 3 %}
+    {% set episode = parts[1] | int %}
+    {% if episode >= 1 and episode <= 100 %}
+      <nav class="episode-turns" aria-label="第一季集数翻页">
+        {% if page.previous_page %}
+          <a class="episode-turns__previous" href="{{ page.previous_page.url | url }}">
+            <span>{% if episode == 1 %}← 返回目录{% else %}← 上一集{% endif %}</span>
+            <strong>{{ page.previous_page.title | e }}</strong>
+          </a>
+        {% endif %}
+        {% if episode < 100 and page.next_page %}
+          <a class="episode-turns__next" href="{{ page.next_page.url | url }}">
+            <span>下一集 →</span>
+            <strong>{{ page.next_page.title | e }}</strong>
+          </a>
+        {% endif %}
+      </nav>
+    {% endif %}
+  {% endif %}
+{% endblock %}

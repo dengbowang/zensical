@@ -1,0 +1,86 @@
+/* Keep the season chooser in the header at every screen width. */
+.md-tabs {
+  display: block;
+  clear: both;
+  border-bottom: 1px solid var(--md-default-fg-color--lightest);
+}
+.md-tabs .md-tabs__list {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  margin: 0 auto;
+}
+.md-tabs .md-tabs__item {
+  height: auto;
+  min-width: 0;
+  padding: 0;
+}
+.md-tabs .md-tabs__link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.3rem;
+  margin: 0;
+  padding: .36rem .65rem;
+  text-align: center;
+  white-space: normal;
+  line-height: 1.35;
+}
+.md-tabs .md-tabs__link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+.md-tabs__item--active .md-tabs__link {
+  text-decoration: underline;
+  text-underline-offset: .35em;
+}
+@media screen and (max-width: 76.234375em) {
+  .md-tabs .md-tabs__item {
+    flex: 1 1 0;
+  }
+  .md-tabs .md-tabs__link {
+    font-size: 0;
+    padding-inline: .12rem;
+  }
+  .md-tabs .md-tabs__link::before {
+    font-size: .66rem;
+    white-space: nowrap;
+  }
+  .md-tabs__item:nth-child(1) .md-tabs__link::before { content: "主页"; }
+  .md-tabs__item:nth-child(2) .md-tabs__link::before { content: "第一季"; }
+  .md-tabs__item:nth-child(3) .md-tabs__link::before { content: "第二季"; }
+  .md-tabs__item:nth-child(4) .md-tabs__link::before { content: "第三季"; }
+  .md-tabs__item:nth-child(5) .md-tabs__link::before { content: "第四季"; }
+  .md-tabs__item:nth-child(6) .md-tabs__link::before { content: "第五季"; }
+  .md-tabs__item:nth-child(7) .md-tabs__link::before { content: "关于"; }
+}
+/* The book's hierarchy is accessible from the season's own catalogue. */
+.md-sidebar--primary,
+.md-header__button[for="__drawer"] {
+  display: none !important;
+}
+
+.episode-turns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .65rem;
+  margin-top: 2.4rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--md-default-fg-color--lightest);
+}
+.md-typeset .episode-turns a {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: .18rem;
+  min-height: 2.9rem;
+  padding: .45rem .65rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: .45rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.episode-turns span { font-size: .66rem; }
+.episode-turns strong { font-size: .74rem; }
+.episode-turns__previous { grid-column: 1; }
+.episode-turns__next { grid-column: 2; text-align: right; }

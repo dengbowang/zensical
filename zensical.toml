@@ -140,6 +140,18 @@ language = "zh"
 custom_dir = "overrides"
 features = ["navigation.tabs", "navigation.indexes"]
 
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/moon"
+toggle.name = "切换到夜间模式"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/sun"
+toggle.name = "切换到日间模式"
+
 [project.markdown_extensions]
 md_in_html = {}
 attr_list = {}

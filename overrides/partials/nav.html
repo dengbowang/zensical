@@ -1,0 +1,25 @@
+{% set parts = page.url | default("", true) | split("/") %}
+{% if parts | length >= 3 and parts[0] == "classic-circuits" and parts[1] | length == 3 %}
+  {% set season = nav.items[1] %}
+  <nav class="md-nav md-nav--primary episode-directory" aria-label="第一季 001–100 集目录" data-md-level="0">
+    <div class="episode-directory__heading">
+      <span>001–100 集目录</span>
+      <label class="episode-directory__close" for="__drawer">关闭</label>
+    </div>
+    <a class="episode-directory__index" href="{{ season.children[0].url | url }}">查看第一季总目录</a>
+    {% for group in season.children %}
+      {% if group.children %}
+        <details class="episode-directory__group" open>
+          <summary>{{ group.title | e }}</summary>
+          <ul>
+            {% for entry in group.children %}
+              <li>
+                <a class="md-nav__link episode-directory__link{% if entry.url == page.url %} md-nav__link--active{% endif %}" href="{{ entry.url | url }}"{% if entry.url == page.url %} aria-current="page"{% endif %}>{{ entry.title | e }}</a>
+              </li>
+            {% endfor %}
+          </ul>
+        </details>
+      {% endif %}
+    {% endfor %}
+  </nav>
+{% endif %}

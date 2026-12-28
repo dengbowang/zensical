@@ -1,0 +1,127 @@
+/* Homepage only: readable content over an original PCB illustration. */
+.md-main:has(.cube-hero) {
+  display: flex;
+  background: #080e1d;
+}
+.md-main__inner:has(.cube-hero) {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+.md-content:has(.cube-hero),
+.md-content__inner:has(.cube-hero) {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+.md-main__inner:has(.cube-hero) .md-content__inner {
+  margin: 0;
+  padding: 0;
+}
+.md-main__inner:has(.cube-hero) .md-content__inner::before { display: none; }
+.cube-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  flex: 1;
+  align-items: center;
+  min-height: clamp(23rem, 70svh, 39rem);
+  color: #f0f7ff;
+  background:
+    radial-gradient(ellipse at 85% 47%, #17365b 0, transparent 52%),
+    linear-gradient(130deg, #080e1d 8%, #0c1a30 57%, #101f37);
+}
+.cube-hero::before {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  content: "";
+  background:
+    url("../assets/cube-hero-board.svg") right center / min(63vw, 48rem) auto no-repeat,
+    repeating-linear-gradient(0deg, transparent 0 31px, #8abefc0d 31px 32px),
+    repeating-linear-gradient(90deg, transparent 0 31px, #8abefc0d 31px 32px);
+}
+.cube-hero::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background: linear-gradient(90deg, #080e1df5, #080e1dba 34%, transparent 70%);
+}
+.cube-hero__content {
+  width: min(100%, 58rem);
+  margin: auto;
+  padding: clamp(2.6rem, 8vw, 5.8rem) clamp(1.15rem, 6vw, 4.3rem);
+}
+.md-typeset .cube-hero__kicker {
+  margin: 0 0 .65rem;
+  color: #8ef0f1;
+  font-size: .69rem;
+  font-weight: 650;
+  letter-spacing: .12em;
+}
+.md-typeset .cube-hero h1 {
+  color: #f0f7ff;
+  margin: 0 0 .5rem;
+  font-size: clamp(2.15rem, 6.5vw, 4rem);
+  line-height: 1.06;
+  font-weight: 780;
+}
+.md-typeset .cube-hero__lead {
+  color: #dceaff;
+  margin: 0 0 .65rem;
+  font-size: clamp(1.02rem, 2.4vw, 1.48rem);
+  font-weight: 620;
+}
+.md-typeset .cube-hero__copy {
+  color: #b6c9e4;
+  max-width: 22rem;
+  margin: 0;
+  line-height: 1.65;
+}
+.cube-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem;
+  margin-top: 1.45rem;
+}
+.md-typeset .cube-hero__actions p { margin: 0; }
+.md-typeset .cube-hero__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: .55rem .8rem;
+  min-height: 2.2rem;
+  border: 1px solid #809bbd;
+  border-radius: .38rem;
+  color: #edf6ff;
+  font-size: .74rem;
+  font-weight: 650;
+  text-decoration: none;
+  background: #0c172799;
+}
+.md-typeset .cube-hero__button--primary {
+  background: #82eaf0;
+  border-color: #82eaf0;
+  color: #0a2230;
+}
+.md-typeset .cube-hero__button:hover { border-color: #b5f9ff; background: #15314a; }
+.md-typeset .cube-hero__button--primary:hover { background: #b5f9ff; color: #0a2230; }
+.md-typeset .cube-hero__button:focus-visible { outline: 2px solid #f0f7ff; outline-offset: 3px; }
+@media (max-width: 42em) {
+  .cube-hero {
+    min-height: 29rem;
+    align-items: end;
+  }
+  .cube-hero::before {
+    background-size: auto 72%, auto, auto;
+    background-position: right -4rem top -3rem, center, center;
+    opacity: .62;
+  }
+  .cube-hero::after {
+    background: linear-gradient(0deg, #080e1d 13%, #080e1dd4 47%, #080e1d22 100%);
+  }
+  .cube-hero__content { padding-top: 8rem; }
+}

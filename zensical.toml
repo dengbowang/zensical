@@ -2,7 +2,7 @@
 site_url = "https://dengbowang.github.io/zensical/"
 site_dir = "dist"
 extra_css = ["stylesheets/season-nav.css", "stylesheets/home-hero.css"]
-extra_javascript = ["javascripts/home-particles.js?v=autoplay-1"]
+extra_javascript = ["javascripts/home-particles.js?v=scenes-1"]
 site_name = "Cube 电路局 · 每天看懂一个经典电路"
 docs_dir = "docs"
 nav = [

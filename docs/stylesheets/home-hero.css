@@ -1,8 +1,41 @@
-/* Homepage only: glowing orbital particles, with a quiet static fallback. */
-.md-main:has(.cube-hero) {
-  display: flex;
-  background: #09080b;
+/* Full-viewport particle scene, scoped to the homepage. */
+body:has(.cube-hero) {
+  isolation: isolate;
+  background: #0a080c;
 }
+body:has(.cube-hero) .md-header,
+body:has(.cube-hero) .md-tabs {
+  background-color: var(--md-default-bg-color);
+  background-color: color-mix(in srgb, var(--md-default-bg-color) 85%, transparent);
+}
+body:has(.cube-hero) .md-footer { background: transparent; }
+body:has(.cube-hero) .md-footer-meta {
+  background-color: color-mix(in srgb, var(--md-footer-bg-color--dark) 80%, transparent);
+}
+.cube-scene {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 79% 42%, #31150f 0%, transparent 53%),
+    radial-gradient(ellipse at 14% 80%, #21101b 0%, transparent 47%),
+    #0a080c;
+}
+.cube-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #0a080c9c, #0a080c50 36%, transparent 72%);
+}
+.cube-scene > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.md-main:has(.cube-hero) { display: flex; background: transparent; }
 .md-main__inner:has(.cube-hero) {
   width: 100%;
   max-width: none;
@@ -21,38 +54,18 @@
 .md-main__inner:has(.cube-hero) .md-content__inner::before { display: none; }
 .cube-hero {
   position: relative;
-  isolation: isolate;
-  overflow: hidden;
   display: grid;
   flex: 1;
   align-items: center;
-  min-height: clamp(23rem, 70svh, 39rem);
+  min-height: 24rem;
   color: #fff7ed;
-  background:
-    radial-gradient(ellipse at 85% 47%, #2a1610 0, transparent 52%),
-    linear-gradient(130deg, #09080b 8%, #150d11 57%, #120b0c);
-}
-.cube-hero::before {
-  position: absolute;
-  z-index: -3;
-  inset: 0;
-  content: "";
-  background:
-    repeating-linear-gradient(0deg, transparent 0 31px, #ffc58808 31px 32px),
-    repeating-linear-gradient(90deg, transparent 0 31px, #ffc58808 31px 32px);
-}
-.cube-hero::after {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  content: "";
-  pointer-events: none;
-  background: linear-gradient(90deg, #09080bf5, #09080bba 34%, transparent 70%);
 }
 .cube-hero__content {
+  position: relative;
   width: min(100%, 58rem);
   margin: auto;
   padding: clamp(2.6rem, 8vw, 5.8rem) clamp(1.15rem, 6vw, 4.3rem);
+  text-shadow: 0 1px 12px #09080c;
 }
 .md-typeset .cube-hero__kicker {
   margin: 0 0 .65rem;
@@ -99,7 +112,8 @@
   font-size: .74rem;
   font-weight: 650;
   text-decoration: none;
-  background: #25171199;
+  background: #251711de;
+  text-shadow: none;
 }
 .md-typeset .cube-hero__button--primary {
   background: #f3bd6a;
@@ -110,30 +124,15 @@
 .md-typeset .cube-hero__button--primary:hover { background: #ffe0a7; color: #27180d; }
 .md-typeset .cube-hero__button:focus-visible { outline: 2px solid #fff7ed; outline-offset: 3px; }
 @media (max-width: 42em) {
-  .cube-hero {
-    min-height: 29rem;
-    align-items: end;
+  .cube-hero { min-height: 25rem; }
+  .cube-hero__content { padding-top: 5.4rem; padding-bottom: 4.2rem; }
+  .cube-scene::after {
+    background: linear-gradient(0deg, #0a080c84, #0a080c91 33%, #0a080c42 60%, transparent 83%);
   }
-  .cube-hero::before {
-    opacity: .62;
-  }
-  .cube-hero::after {
-    background: linear-gradient(0deg, #09080b 13%, #09080bd4 47%, #09080b22 100%);
-  }
-  .cube-hero__content { padding-top: 8rem; }
-}
-
-.cube-hero__particles {
-  position: absolute;
-  z-index: -2;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
 }
 .cube-hero__motion {
-  position: absolute;
-  inset: auto .8rem .55rem auto;
+  position: fixed;
+  inset: auto max(.85rem, env(safe-area-inset-right)) max(3rem, calc(env(safe-area-inset-bottom) + .65rem)) auto;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -142,7 +141,7 @@
   padding: .24rem .5rem;
   border: 1px solid #ae8a6980;
   border-radius: .38rem;
-  background: #17110de8;
+  background: #17110ded;
   color: #f2d9bd;
   font-size: .62rem;
   cursor: pointer;

@@ -13,17 +13,12 @@
   scene.append(still, canvas);
   document.body.prepend(scene);
 
-  const control = document.createElement("button");
-  control.className = "cube-hero__motion";
-  control.type = "button";
-  hero.append(control);
-
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const palette = ["#ffad43", "#ffa14f", "#fa763c", "#ffd37e", "#ff8965", "#f9bc54"];
   const TAU = Math.PI * 2;
   const steps = 580;
   let w = 1, h = 1, narrow = false, tracks = [], streaks = [];
-  let elapsed = 0, last = 0, raf = 0, resizeRaf = 0, paused = motion.matches;
+  let elapsed = 0, last = 0, raf = 0, resizeRaf = 0, sceneSize = "";
   const frac = x => x - Math.floor(x);
   const mix = (a, b, t) => a + (b - a) * t;
   const cubic = (a, b, c, d, t) =>
@@ -89,8 +84,13 @@
     h=Math.max(1,r.height);
     narrow=w<640;
     const scale=Math.min(devicePixelRatio||1,narrow?1.32:1.6,Math.sqrt(2800000/(w*h)));
-    canvas.width=still.width=Math.max(1,Math.round(w*scale));
-    canvas.height=still.height=Math.max(1,Math.round(h*scale));
+    const pixelWidth=Math.max(1,Math.round(w*scale));
+    const pixelHeight=Math.max(1,Math.round(h*scale));
+    const key=[w,h,pixelWidth,pixelHeight].join("/");
+    if (key===sceneSize) return;
+    sceneSize=key;
+    canvas.width=still.width=pixelWidth;
+    canvas.height=still.height=pixelHeight;
     for (const c of [ink,base]) c.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
 
     const count=narrow ? 38 : 76;
@@ -117,7 +117,8 @@
           shift:frac(i*.61803399+j*.271+i*j*.014),
           speed:.062+(i%11)*.0018+j*.006,
           len:4+(i*13+j*3)%13,
-          opacity:.39+(i%7)*.065
+          opacity:.39+(i%7)*.065,
+          halo:!narrow || (i+j)%3===0
         });
       }
     }
@@ -133,34 +134,59 @@
     ctx.stroke();
   }
 
+  function drawStreak(path, from, to, x, y) {
+    if (from>=to) return;
+    const start=Math.floor(from), blend=from-start;
+    ink.beginPath();
+    ink.moveTo(mix(path.x[start],path.x[start+1],blend),mix(path.y[start],path.y[start+1],blend));
+    for (let j=start+1;j<to;j+=2) ink.lineTo(path.x[j],path.y[j]);
+    ink.lineTo(x,y);
+    ink.stroke();
+  }
+
   function paint() {
     ink.clearRect(0,0,w,h);
     ink.lineCap="round";
     ink.globalCompositeOperation="lighter";
+    ink.fillStyle="#ffe4b1";
     for (const p of streaks) {
       const f=frac(p.shift+elapsed*p.speed);
-      const head=Math.min(steps,Math.round(f*steps));
+      const to=f*steps;
+      const head=Math.floor(to), blend=to-head;
+      const path=p.path;
+      const x=mix(path.x[head],path.x[head+1],blend);
+      const y=mix(path.y[head],path.y[head+1],blend);
+      // Keep the stroke smooth between samples; skip segments far outside the viewport.
+      const start=Math.max(0,to-p.len), tail=Math.floor(start);
+      const tx=path.x[tail], ty=path.y[tail];
+      const margin=44;
+      if ((x<-margin&&tx<-margin)||(x>w+margin&&tx>w+margin)||
+          (y<-margin&&ty<-margin)||(y>h+margin&&ty>h+margin)) continue;
       const fade=Math.min(1,f*28,(1-f)*28);
       const pulse=.78+.22*Math.sin(p.shift*95+elapsed*.95);
-      const a=p.opacity*fade*pulse*(p.path.sweep ? .87 : 1);
-      ink.strokeStyle=p.path.color;
-      ink.globalAlpha=a*.17;
-      ink.lineWidth=narrow ? 1.55 : 2.1;
-      drawPath(ink,p.path,Math.max(0,head-p.len),head,2);
+      const a=p.opacity*fade*pulse*(path.sweep ? .87 : 1);
+      ink.strokeStyle=path.color;
+      if (p.halo) {
+        ink.globalAlpha=a*.17;
+        ink.lineWidth=narrow ? 1.55 : 2.1;
+        drawStreak(path,start,to,x,y);
+      }
       ink.globalAlpha=a;
       ink.lineWidth=narrow ? .63 : .79;
-      drawPath(ink,p.path,Math.max(0,head-Math.ceil(p.len*.65)),head,2);
+      drawStreak(path,Math.max(0,to-p.len*.65),to,x,y);
       ink.globalAlpha=a*.81;
-      ink.fillStyle="#ffe4b1";
-      ink.fillRect(p.path.x[head],p.path.y[head],narrow?.79:1.05,narrow?.79:1.05);
+      const dot=narrow ? .79 : 1.05;
+      ink.fillRect(x,y,dot,dot);
     }
     ink.globalAlpha=1;
     ink.globalCompositeOperation="source-over";
   }
 
+  const canAnimate=()=>!motion.matches&&!document.hidden;
+
   function tick(now) {
     raf=0;
-    if (paused || document.hidden) return;
+    if (!canAnimate()) return;
     if (!last) last=now;
     const delta=now-last;
     if (delta>=(narrow?31:16)) {
@@ -171,19 +197,21 @@
     raf=requestAnimationFrame(tick);
   }
 
-  function sync() {
-    control.textContent=paused?"播放背景动画":"暂停背景动画";
-    if (paused || document.hidden) {
-      cancelAnimationFrame(raf);
-      raf=0;
-      last=0;
-    } else if (!raf) {
-      raf=requestAnimationFrame(tick);
-    }
+  function stop() {
+    cancelAnimationFrame(raf);
+    raf=0;
+    last=0;
   }
-  control.addEventListener("click",()=>{paused=!paused;sync();});
-  motion.addEventListener("change",e=>{paused=e.matches;sync();});
+
+  function sync() {
+    if (!canAnimate()) stop();
+    else if (!raf) raf=requestAnimationFrame(tick);
+  }
+
+  motion.addEventListener("change",sync);
   document.addEventListener("visibilitychange",sync);
+  window.addEventListener("pagehide",stop);
+  window.addEventListener("pageshow",sync);
   const resize=()=>{
     cancelAnimationFrame(resizeRaf);
     resizeRaf=requestAnimationFrame(sizeScene);

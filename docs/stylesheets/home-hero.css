@@ -122,20 +122,3 @@ body:has(.cube-hero) .md-footer-meta { background: #090709d9; }
     background: linear-gradient(0deg, #090709ed 2%, #090709a8 37%, #09070929 62%, transparent 79%, #09070941);
   }
 }
-.cube-hero__motion {
-  position: fixed;
-  inset: auto max(.85rem, env(safe-area-inset-right)) max(.8rem, calc(env(safe-area-inset-bottom) + .5rem)) auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  min-width: 44px;
-  padding: .24rem .53rem;
-  border: 1px solid #f2c79455;
-  border-radius: 999px;
-  background: #211710ed;
-  color: #f7dec1;
-  font-size: .61rem;
-  cursor: pointer;
-}
-.cube-hero__motion:focus-visible { outline: 2px solid #ffdfa9; outline-offset: 3px; }

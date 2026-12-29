@@ -58,7 +58,7 @@
     canvas.height = backdrop.height = Math.round(h*dpr);
     for (const context of [ink, base]) context.setTransform(dpr,0,0,dpr,0,0);
     const cx = w*(narrow ? .68 : .715);
-    const cy = h*(narrow ? .405 : .52);
+    const cy = h*(narrow ? .354 : .428);
     const sx = narrow ? w*.76 : Math.min(w*.44,h*.87);
     const sy = narrow ? Math.min(w*.71,h*.44) : h*.46;
     // A soft field of drifting embers extends to every edge, beyond the orbital ribbon.

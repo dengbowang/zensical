@@ -1,0 +1,3 @@
+{% extends "main.html" %}
+{# Only this page uses a single palette. Do not overwrite the reader's saved settings. #}
+{% set config = dict(config, theme=dict(config.theme, palette={"scheme": "slate", "primary": "indigo", "accent": "indigo"})) %}

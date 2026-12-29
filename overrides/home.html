@@ -1,3 +1,3 @@
 {% extends "main.html" %}
-{# Only this page uses a single palette. Do not overwrite the reader's saved settings. #}
-{% set config = dict(config, theme=dict(config.theme, palette={"scheme": "slate", "primary": "indigo", "accent": "indigo"})) %}
+{# Scope the single palette and short wordmark to the homepage. #}
+{% set config = dict(config, site_name="Cube 电路局", theme=dict(config.theme, icon=dict(config.theme.icon | d({}), logo="lucide/cpu"), palette={"scheme": "slate", "primary": "indigo", "accent": "indigo"})) %}

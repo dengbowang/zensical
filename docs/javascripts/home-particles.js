@@ -2,212 +2,194 @@
   const hero = document.querySelector(".cube-hero");
   if (!hero || document.querySelector(".cube-scene")) return;
   const scene = document.createElement("div");
+  const still = document.createElement("canvas");
+  const canvas = document.createElement("canvas");
+  const base = still.getContext("2d");
+  const ink = canvas.getContext("2d");
+  if (!base || !ink) return;
   scene.className = "cube-scene";
   scene.setAttribute("aria-hidden", "true");
-  const canvas = document.createElement("canvas");
-  const ink = canvas.getContext("2d", { alpha: true });
-  const backdrop = document.createElement("canvas");
-  const base = backdrop.getContext("2d", { alpha: true });
-  if (!ink || !base) return;
   canvas.className = "cube-hero__particles";
-  scene.append(backdrop, canvas);
+  scene.append(still, canvas);
   document.body.prepend(scene);
 
-  const toggle = document.createElement("button");
-  toggle.className = "cube-hero__motion";
-  toggle.type = "button";
-  hero.append(toggle);
+  const control = document.createElement("button");
+  control.className = "cube-hero__motion";
+  control.type = "button";
+  hero.append(control);
+
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  let paused = motion.matches;
-  let frame = 0, last = 0, time = 0;
-  let w = 1, h = 1, dpr = 1, narrow = false;
-  let tracks = [], particles = [], embers = [];
-  let resizeFrame = 0;
-
+  const palette = ["#ffad43", "#ffa14f", "#fa763c", "#ffd37e", "#ff8965", "#f9bc54"];
   const TAU = Math.PI * 2;
-  const steps = 360;
-  const palette = [[255,151,59], [255,197,89], [239,121,79], [255,224,152]];
-  const color = (rgb, alpha) => "rgba(" + rgb.join(",") + "," + alpha + ")";
-  const wave = v => v - Math.floor(v);
-  const wrapped = i => ((i % steps) + steps) % steps;
+  const steps = 580;
+  let w = 1, h = 1, narrow = false, tracks = [], streaks = [];
+  let elapsed = 0, last = 0, raf = 0, resizeRaf = 0, paused = motion.matches;
+  const frac = x => x - Math.floor(x);
+  const mix = (a, b, t) => a + (b - a) * t;
+  const cubic = (a, b, c, d, t) =>
+    mix(mix(mix(a,b,t), mix(b,c,t), t), mix(mix(b,c,t),mix(c,d,t),t), t);
 
-  function point(t, n, tilt, rotation) {
-    const phase = n * 0.151;
-    const over = 3*t + phase*1.27;
-    const around = 2*t - phase*0.59;
-    const radius = 0.66 + (0.27 + 0.022*Math.sin(phase*2))*Math.cos(over);
-    const x = radius*Math.cos(around) + 0.065*Math.sin(3*t+phase);
-    const y = radius*Math.sin(around);
-    const z = 0.32*Math.sin(over) + 0.037*Math.cos(t-phase);
-    const yy = y*Math.cos(tilt) - z*Math.sin(tilt);
-    const depth = y*Math.sin(tilt) + z*Math.cos(tilt);
-    const perspective = 1/(1 - 0.21*depth);
-    return [
-      (x*Math.cos(rotation) - yy*Math.sin(rotation))*perspective,
-      (x*Math.sin(rotation) + yy*Math.cos(rotation))*perspective
-    ];
+  // An open stream of curves: enter from the edge, tighten at the throat, then flow out.
+  function stream(i, count, sweep = false) {
+    const band = (i / (count-1)) * 2 - 1;
+    const ripple = Math.sin(i*2.399) * .035;
+    const cx = w*(narrow ? .56 : .53);
+    const cy = h*(narrow ? .285 : .30);
+    const sx = w*(narrow ? .96 : .72);
+    const sy = h*(narrow ? .62 : .79);
+    const phase = -.66 + band*.36 + ripple;
+    const pinch = .013 + (band+1)*.012 + .004*Math.sin(i*.8);
+    const dx = cx + sx*pinch*Math.cos(phase);
+    const dy = cy + sy*pinch*Math.sin(phase) + h*(band*.028+ripple*.22);
+    const raw = [];
+    for (let j=0;j<=390;j++) {
+      const t=j/390;
+      if (sweep) {
+        raw.push([
+          w*cubic(-.22,.18,.56,1.19,t),
+          h*cubic(1.38+band*.40,1.24+band*.32,.58+band*.18,.67+band*.30+ripple,t)
+        ]);
+      } else if (t<.26) {
+        const u=t/.26;
+        raw.push([
+          cubic(-w*(.16+.10*(band+1)), w*.05, dx-w*.19, dx, u),
+          cubic(h*(.25+band*.63+ripple), h*(.38+band*.42), dy+h*(.08+band*.14), dy, u)
+        ]);
+      } else {
+        const u=(t-.26)/.74;
+        const r=pinch+(1.62+band*.24)*Math.pow(u,2.04);
+        const theta=phase+(13.6+band*.67)*Math.pow(u,.83) + .22*Math.sin(u*TAU);
+        const depth=1+.14*Math.sin(theta-.7);
+        raw.push([
+          cx+sx*r*Math.cos(theta)*depth + w*.16*u*u,
+          cy+sy*r*Math.sin(theta)*depth + h*(band*.028+ripple*.22) + h*.09*u
+        ]);
+      }
+    }
+    const lengths=[0];
+    for (let j=1;j<raw.length;j++) {
+      lengths[j]=lengths[j-1]+Math.hypot(raw[j][0]-raw[j-1][0],raw[j][1]-raw[j-1][1]);
+    }
+    const x=new Float32Array(steps+1),y=new Float32Array(steps+1);
+    let k=1;
+    for (let j=0;j<=steps;j++) {
+      const dist=lengths[lengths.length-1]*j/steps;
+      while (k<lengths.length-1 && lengths[k]<dist) k++;
+      const u=(dist-lengths[k-1])/Math.max(.0001,lengths[k]-lengths[k-1]);
+      x[j]=mix(raw[k-1][0],raw[k][0],u);
+      y[j]=mix(raw[k-1][1],raw[k][1],u);
+    }
+    const throat=Math.round(lengths[101]/lengths[lengths.length-1]*steps);
+    return {x,y,sweep,throat,color:palette[(i+(sweep?2:0))%palette.length]};
   }
 
   function sizeScene() {
-    const rect = scene.getBoundingClientRect();
-    w = Math.max(1, rect.width);
-    h = Math.max(1, rect.height);
-    narrow = w < 670;
-    dpr = Math.min(devicePixelRatio || 1, narrow ? 1.4 : 1.7, Math.sqrt(2900000/(w*h)));
-    canvas.width = backdrop.width = Math.round(w*dpr);
-    canvas.height = backdrop.height = Math.round(h*dpr);
-    for (const context of [ink, base]) context.setTransform(dpr,0,0,dpr,0,0);
-    const cx = w*(narrow ? .68 : .715);
-    const cy = h*(narrow ? .354 : .428);
-    const sx = narrow ? w*.76 : Math.min(w*.44,h*.87);
-    const sy = narrow ? Math.min(w*.71,h*.44) : h*.46;
-    // A soft field of drifting embers extends to every edge, beyond the orbital ribbon.
-    const dustCount = narrow ? 68 : Math.min(156, Math.max(98, Math.round(w*h/10900)));
-    embers = Array.from({length: dustCount}, (_,i) => ({
-      x: wave(.093+i*.754877666 + .06*Math.sin(i*78.23)),
-      y: wave(.071+i*.569840296 + .06*Math.sin(i*23.65)),
-      phase: i*.873,
-      drift: 2 + (i%7)*.79,
-      size: .46 + (i%8)*.108,
-      pigment: (i+2)%palette.length
-    }));
-    tracks = [];
-    particles = [];
-    const count = narrow ? 18 : 31;
-    const outer = narrow ? 3 : 5;
-    for (let k=0;k<count+outer;k++) {
-      const tilt = .66 + .20*Math.sin(k*.28);
-      const rotation = -.48 + .029*k;
-      const points = [];
-      for (let i=0;i<steps;i++) {
-        const [x,y] = point(i/steps*TAU,k,tilt,rotation);
-        const far = k >= count;
-        points.push(far
-          ? [w*.57+x*w*.64, h*.51+y*h*.75]
-          : [cx+x*sx,cy+y*sy]);
+    const r=scene.getBoundingClientRect();
+    w=Math.max(1,r.width);
+    h=Math.max(1,r.height);
+    narrow=w<640;
+    const scale=Math.min(devicePixelRatio||1,narrow?1.32:1.6,Math.sqrt(2800000/(w*h)));
+    canvas.width=still.width=Math.max(1,Math.round(w*scale));
+    canvas.height=still.height=Math.max(1,Math.round(h*scale));
+    for (const c of [ink,base]) c.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
+
+    const count=narrow ? 38 : 76;
+    const sweeps=narrow ? 12 : 23;
+    tracks=Array.from({length:count},(_,i)=>stream(i,count));
+    for(let i=0;i<sweeps;i++) tracks.push(stream(i,sweeps,true));
+    streaks=[];
+    base.lineWidth=narrow ? .52 : .64;
+    for (const [i,path] of tracks.entries()) {
+      base.strokeStyle=path.color;
+      base.globalAlpha=path.sweep ? .37 : i%5===0 ? .60 : .39;
+      if (i%4!==0) base.setLineDash([4+(i%4),2+(i%4)]);
+      drawPath(base,path,0,steps,2);
+      base.setLineDash([]);
+      if (!path.sweep) {
+        base.globalCompositeOperation="lighter";
+        base.globalAlpha=.21;
+        drawPath(base,path,Math.max(0,path.throat-14),Math.min(steps,path.throat+6),1);
+        base.globalCompositeOperation="source-over";
       }
-      tracks.push(points);
-      const pigment = palette[k%palette.length];
-      base.beginPath();
-      points.forEach(([x,y],i) => i ? base.lineTo(x,y) : base.moveTo(x,y));
-      base.closePath();
-      base.strokeStyle = color(pigment,k >= count ? .075 : .055 + (k%4)*.02);
-      base.lineWidth = narrow ? .67 : .86;
-      base.stroke();
-      if (k%7===0) {
-        base.strokeStyle = color(pigment,.049);
-        base.lineWidth = narrow ? 3 : 4;
-        base.stroke();
-      }
-      for (let j=0;j<(k >= count ? 1 : narrow ? 2 : 3);j++) {
-        particles.push({
-          track: k, phase: wave(k*.61803398875+j*.347+Math.sin(k*5.57)*.1),
-          speed: .039 + (k%7)*.004 + j*.004,
-          length: 22 + (k%8)*3 + j*5,
-          strength: k >= count ? .55 : 1, pigment
+      for (let j=0;j<(narrow?3:4);j++) {
+        streaks.push({
+          path,
+          shift:frac(i*.61803399+j*.271+i*j*.014),
+          speed:.062+(i%11)*.0018+j*.006,
+          len:4+(i*13+j*3)%13,
+          opacity:.39+(i%7)*.065
         });
       }
     }
     paint();
   }
 
-  function trail(points, head, from, to) {
-    ink.beginPath();
-    for (let j=from;j>=to;j-=2) {
-      const [x,y] = points[wrapped(head-j)];
-      if (j===from) ink.moveTo(x,y);
-      else ink.lineTo(x,y);
-    }
-    ink.stroke();
+  function drawPath(ctx,path,start,end,stride) {
+    if (start>=end) return;
+    ctx.beginPath();
+    ctx.moveTo(path.x[start],path.y[start]);
+    for (let j=start+stride;j<end;j+=stride) ctx.lineTo(path.x[j],path.y[j]);
+    ctx.lineTo(path.x[end],path.y[end]);
+    ctx.stroke();
   }
 
   function paint() {
     ink.clearRect(0,0,w,h);
-    for (const node of embers) {
-      const x = wave(node.x + time*node.drift/w)*w;
-      const y = wave(node.y - time*(node.drift+3)/h + .012*Math.sin(time*.58+node.phase))*h;
-      const pulse = .5 + .5*Math.sin(time*1.4 + node.phase);
-      ink.fillStyle = color(palette[node.pigment], .18+pulse*.37);
-      ink.beginPath();
-      ink.arc(x,y,node.size,0,TAU);
-      ink.fill();
-      if (node.size > 1) {
-        ink.fillStyle = color(palette[node.pigment], .08+pulse*.09);
-        ink.beginPath();
-        ink.arc(x,y,node.size*2.38,0,TAU);
-        ink.fill();
-      }
+    ink.lineCap="round";
+    ink.globalCompositeOperation="lighter";
+    for (const p of streaks) {
+      const f=frac(p.shift+elapsed*p.speed);
+      const head=Math.min(steps,Math.round(f*steps));
+      const fade=Math.min(1,f*28,(1-f)*28);
+      const pulse=.78+.22*Math.sin(p.shift*95+elapsed*.95);
+      const a=p.opacity*fade*pulse*(p.path.sweep ? .87 : 1);
+      ink.strokeStyle=p.path.color;
+      ink.globalAlpha=a*.17;
+      ink.lineWidth=narrow ? 1.55 : 2.1;
+      drawPath(ink,p.path,Math.max(0,head-p.len),head,2);
+      ink.globalAlpha=a;
+      ink.lineWidth=narrow ? .63 : .79;
+      drawPath(ink,p.path,Math.max(0,head-Math.ceil(p.len*.65)),head,2);
+      ink.globalAlpha=a*.81;
+      ink.fillStyle="#ffe4b1";
+      ink.fillRect(p.path.x[head],p.path.y[head],narrow?.79:1.05,narrow?.79:1.05);
     }
-    ink.lineCap = "round";
-    for (const item of particles) {
-      const points = tracks[item.track];
-      const cursor = wave(item.phase+time*item.speed)*steps;
-      const head = Math.floor(cursor);
-      const shift = cursor-head;
-      const [x0,y0] = points[head];
-      const [x1,y1] = points[(head+1)%steps];
-      const x = x0+(x1-x0)*shift, y = y0+(y1-y0)*shift;
-      ink.strokeStyle = color(item.pigment,.075*item.strength);
-      ink.lineWidth = narrow ? 1.4 : 2.1;
-      trail(points,head,item.length,0);
-      ink.strokeStyle = color(item.pigment,.23*item.strength);
-      ink.lineWidth = narrow ? .78 : 1;
-      trail(points,head,Math.round(item.length*.66),0);
-      ink.strokeStyle = color(item.pigment,.42*item.strength);
-      ink.lineWidth = narrow ? .83 : 1.02;
-      trail(points,head,Math.round(item.length*.24),0);
-      ink.fillStyle = color(item.pigment,.12*item.strength);
-      ink.beginPath();
-      ink.arc(x,y,narrow ? 2.3 : 2.8,0,TAU);
-      ink.fill();
-      ink.fillStyle = color(item.pigment,.83*item.strength);
-      ink.beginPath();
-      ink.arc(x,y,narrow ? .78 : .94,0,TAU);
-      ink.fill();
-    }
+    ink.globalAlpha=1;
+    ink.globalCompositeOperation="source-over";
   }
 
   function tick(now) {
-    frame = 0;
+    raf=0;
     if (paused || document.hidden) return;
-    if (!last) last = now;
-    const elapsed = now-last;
-    if (elapsed >= (narrow ? 31 : 16)) {
-      time += Math.min(elapsed,65)/1000;
-      last = now;
+    if (!last) last=now;
+    const delta=now-last;
+    if (delta>=(narrow?31:16)) {
+      elapsed+=Math.min(delta,64)/1000;
+      last=now;
       paint();
     }
-    frame = requestAnimationFrame(tick);
+    raf=requestAnimationFrame(tick);
   }
 
   function sync() {
-    toggle.textContent = paused ? "播放背景动画" : "暂停背景动画";
+    control.textContent=paused?"播放背景动画":"暂停背景动画";
     if (paused || document.hidden) {
-      cancelAnimationFrame(frame);
-      frame = 0;
-      last = 0;
-    } else if (!frame) {
-      frame = requestAnimationFrame(tick);
+      cancelAnimationFrame(raf);
+      raf=0;
+      last=0;
+    } else if (!raf) {
+      raf=requestAnimationFrame(tick);
     }
   }
-
-  toggle.addEventListener("click", () => {
-    paused = !paused;
-    sync();
-  });
-  motion.addEventListener("change", event => {
-    paused = event.matches;
-    sync();
-  });
+  control.addEventListener("click",()=>{paused=!paused;sync();});
+  motion.addEventListener("change",e=>{paused=e.matches;sync();});
   document.addEventListener("visibilitychange",sync);
-  if ("ResizeObserver" in window) {
-    new ResizeObserver(() => {
-      cancelAnimationFrame(resizeFrame);
-      resizeFrame = requestAnimationFrame(sizeScene);
-    }).observe(scene);
-  } else {
-    window.addEventListener("resize", sizeScene, {passive: true});
-  }
+  const resize=()=>{
+    cancelAnimationFrame(resizeRaf);
+    resizeRaf=requestAnimationFrame(sizeScene);
+  };
+  if ("ResizeObserver" in window) new ResizeObserver(resize).observe(scene);
+  else window.addEventListener("resize",resize,{passive:true});
   sizeScene();
   sync();
 })();

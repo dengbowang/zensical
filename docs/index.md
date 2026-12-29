@@ -9,11 +9,11 @@ hide:
 <section class="cube-hero" aria-labelledby="cube-home-title" markdown="1">
 <div class="cube-hero__content" markdown="1">
 
-<p class="cube-hero__kicker"><span aria-hidden="true"></span>Cube 电路局 · 硬件知识库</p>
-
 <h1 id="cube-home-title">每天看懂<br>一个经典电路</h1>
 
-<p class="cube-hero__copy">从 GPIO 上拉电阻到嵌入式供电系统。用 100 集讲清电路怎么工作、参数怎么算、设计时怎么取舍。</p>
+<p class="cube-hero__copy">从 GPIO 上拉到嵌入式供电，用 100 个实例讲清电路原理、参数计算和设计取舍。</p>
+
+<p class="cube-hero__detail">第一季 · 100 集经典电路，配原理图和计算公式</p>
 
 <div class="cube-hero__actions" markdown="1">
 
